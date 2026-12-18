@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         中南大学金工实习答题助手
+// @name         中南大学金工实习答题助手（公开版）
 // @namespace    local.csu.report-helper
-// @version      1.1.5
+// @version      1.1.6
 // @description  题库自动勾选、手动生成 AI 答案、最终选择记录；成功提交后归档本轮。
 // @match        http://szgxjx.csu.edu.cn/zndxstudent/*
 // @match        https://szgxjx.csu.edu.cn/zndxstudent/*
@@ -12,6 +12,8 @@
 // @grant        GM_xmlhttpRequest
 // @grant        GM_registerMenuCommand
 // @connect      api.deepseek.com
+// @updateURL    https://github.com/threebod/csu-report-helper/releases/latest/download/report-helper.user.js
+// @downloadURL  https://github.com/threebod/csu-report-helper/releases/latest/download/report-helper.user.js
 // @noframes
 // ==/UserScript==
 

@@ -50,6 +50,8 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parent
     bank, count = extract(Path(sys.argv[1]))
     script = (root / "report-helper.user.js").read_text(encoding="utf-8")
+    script = script.replace("中南大学金工实习答题助手（公开版）", "中南大学金工实习答题助手", 1)
+    script = re.sub(r"(?m)^// @(updateURL|downloadURL)\s+\S+[^\S\n]*$", r"// @\1      none", script)
     script = re.sub(r"(?m)^    const BANK = .*?;$", lambda _: "    const BANK = " + json.dumps(bank, ensure_ascii=False) + ";", script, count=1)
     (root / "personal.user.js").write_text(script, encoding="utf-8")
     print(count)
