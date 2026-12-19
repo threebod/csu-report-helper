@@ -4,8 +4,32 @@ import json
 from pathlib import Path
 import re
 import sys
+import unicodedata
 
 import fitz
+
+TEXT_FIXES = (
+    ("截⾯ï向", "截面方向"),
+    ("#体光固化", "立体光固化"),
+    ("以提\x87（", "以提高（"),
+    ("要求很\x87的零件", "要求很高的零件"),
+    ("⼆⼗世纪Ä⼗年代", "二十世纪八十年代"),
+    ("3D 打印?关", "3D 打印无关"),
+    ("快速成形\x80称之原型制造技术", "快速成形也称之原型制造技术"),
+    ("#体地图", "立体地图"),
+    ("产生的位移量7", "产生的位移量"),
+    ("6，焊透6", "6，焊透"),
+    ("10，焊透6", "10，焊透"),
+)
+
+
+def clean_text(text):
+    for bad, good in TEXT_FIXES:
+        text = text.replace(bad, good)
+    return "".join(
+        unicodedata.normalize("NFKC", ch) if 0x2F00 <= ord(ch) <= 0x2FDF else ch
+        for ch in text
+    )
 
 def extract(source):
     bank, pending = [], []
@@ -32,9 +56,9 @@ def extract(source):
             letters = [option[1] for option in options]
             if not options or letters != list("ABCDEFGHIJ"[:len(options)]):
                 raise ValueError(f"第 {page} 页选项异常：{body!r}")
-            title = body[:options[0].start()].replace("\n", "").strip()
-            texts = [body[option.end():options[i+1].start() if i+1 < len(options)
-                          else len(body)].replace("\n", "").strip()
+            title = clean_text(body[:options[0].start()].replace("\n", "").strip())
+            texts = [clean_text(body[option.end():options[i+1].start() if i+1 < len(options)
+                                     else len(body)].replace("\n", "").strip())
                      for i, option in enumerate(options)]
             if not title or any(not text for text in texts) or not set(match[1]) <= set(letters):
                 raise ValueError(f"第 {page} 页题目或答案异常：{body!r}")
